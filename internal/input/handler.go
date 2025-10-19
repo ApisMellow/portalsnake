@@ -73,14 +73,23 @@ func (h *Handler) handleMouseEvent(ev *tcell.EventMouse) {
 	x, y := ev.Position()
 	buttons := ev.Buttons()
 
-	// Adjust for border offset
+	// Adjust for border offset and convert from screen coords to game coords
+	// Screen uses 2x2 cells, so divide by 2
 	x -= 1
 	y -= 1
 
+	// Convert screen coordinates to game coordinates
+	gameX := x / 2
+	gameY := y / 2
+
 	// Ignore clicks outside board
-	if x < 0 || x >= types.BoardWidth || y < 0 || y >= types.BoardHeight {
+	if gameX < 0 || gameX >= types.BoardWidth || gameY < 0 || gameY >= types.BoardHeight {
 		return
 	}
+
+	// Use game coordinates for the rest of the function
+	x = gameX
+	y = gameY
 
 	// Mouse button pressed
 	if buttons&(tcell.Button1|tcell.Button2) != 0 && !h.isDragging {

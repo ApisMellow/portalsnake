@@ -35,6 +35,7 @@ type Coordinator struct {
 	done           chan bool
 
 	ticker         *time.Ticker
+	lastSpeed      time.Duration
 }
 
 type SnakeEngine interface {
@@ -57,6 +58,7 @@ func NewCoordinator(
 	inputEvents chan types.InputEvent,
 	quit chan bool,
 ) *Coordinator {
+	initialSpeed := 200 * time.Millisecond
 	return &Coordinator{
 		snakeEngine:    snakeEngine,
 		moveCommands:   moveCommands,
@@ -70,7 +72,8 @@ func NewCoordinator(
 		inputEvents:    inputEvents,
 		quit:           quit,
 		done:           make(chan bool),
-		ticker:         time.NewTicker(100 * time.Millisecond),
+		ticker:         time.NewTicker(initialSpeed),
+		lastSpeed:      initialSpeed,
 		portals:        &types.PortalPair{},
 		phase:          types.PhaseSetup,
 		portalsPlaced:  0,
@@ -151,9 +154,28 @@ func (c *Coordinator) handleCollision(collision types.CollisionEvent) {
 		c.score++
 		c.moveCommands <- types.MoveCommand{Type: types.MoveGrow}
 		c.requestPelletSpawn()
+		c.updateSpeed()
 
 	case types.CollisionPortal:
 		c.handlePortalCollision(collision)
+	}
+}
+
+func (c *Coordinator) updateSpeed() {
+	snake := c.snakeEngine.GetSnake()
+	length := len(snake.Segments)
+
+	// Calculate speed based on length
+	// Start at 200ms, decrease by 5ms per segment, minimum 50ms
+	newSpeed := 200*time.Millisecond - time.Duration(length-3)*5*time.Millisecond
+	if newSpeed < 50*time.Millisecond {
+		newSpeed = 50 * time.Millisecond
+	}
+
+	// Only update if speed changed
+	if newSpeed != c.lastSpeed {
+		c.ticker.Reset(newSpeed)
+		c.lastSpeed = newSpeed
 	}
 }
 
@@ -211,6 +233,11 @@ func (c *Coordinator) restart() {
 
 	// Reset snake
 	c.snakeEngine.Reset()
+
+	// Reset speed to initial
+	initialSpeed := 200 * time.Millisecond
+	c.ticker.Reset(initialSpeed)
+	c.lastSpeed = initialSpeed
 }
 
 func (c *Coordinator) requestPelletSpawn() {

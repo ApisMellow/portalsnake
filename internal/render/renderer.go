@@ -41,6 +41,9 @@ func (r *Renderer) render(frame types.GameFrame) {
 	// Draw border
 	r.drawBorder()
 
+	// Draw grid
+	r.drawGrid()
+
 	// Draw pellet
 	if frame.Pellet != nil {
 		r.drawPellet(frame.Pellet, frame.PelletChar)
@@ -67,18 +70,18 @@ func (r *Renderer) render(frame types.GameFrame) {
 
 	// Draw setup phase instructions or score
 	if frame.Phase == types.PhaseSetup {
-		// Setup phase - display instructions
+		// Setup phase - display instructions (account for 2x cell width)
 		msg1 := "SETUP PHASE - Place Your Portals"
-		x1 := (r.boardWidth - len(msg1)) / 2
-		r.drawText(x1, r.boardHeight/2-2, msg1, tcell.ColorYellow)
+		x1 := (r.boardWidth*2 - len(msg1)) / 2
+		r.drawText(x1, r.boardHeight-4, msg1, tcell.ColorYellow)
 
 		msg2 := "Left-click drag: Blue portal | Right-click drag: Red portal"
-		x2 := (r.boardWidth - len(msg2)) / 2
-		r.drawText(x2, r.boardHeight/2, msg2, tcell.ColorWhite)
+		x2 := (r.boardWidth*2 - len(msg2)) / 2
+		r.drawText(x2, r.boardHeight, msg2, tcell.ColorWhite)
 
 		msg3 := fmt.Sprintf("Portals placed: %d/2", frame.PortalsPlaced)
-		x3 := (r.boardWidth - len(msg3)) / 2
-		r.drawText(x3, r.boardHeight/2+2, msg3, tcell.ColorAqua)
+		x3 := (r.boardWidth*2 - len(msg3)) / 2
+		r.drawText(x3, r.boardHeight+4, msg3, tcell.ColorAqua)
 	} else {
 		// Running phase - display score
 		scoreText := fmt.Sprintf("Score: %d", frame.Score)
@@ -88,22 +91,23 @@ func (r *Renderer) render(frame types.GameFrame) {
 	// Draw pause indicator
 	if frame.Paused {
 		pauseText := "PAUSED"
-		x := (r.boardWidth - len(pauseText)) / 2
-		r.drawText(x, r.boardHeight/2, pauseText, tcell.ColorYellow)
+		x := (r.boardWidth*2 - len(pauseText)) / 2
+		r.drawText(x, r.boardHeight, pauseText, tcell.ColorYellow)
 	}
 
 	// Draw game over
 	if frame.GameOver {
 		msg := "GAME OVER - Press R to Restart, Q to Quit"
-		x := (r.boardWidth - len(msg)) / 2
-		y := r.boardHeight / 2
+		x := (r.boardWidth*2 - len(msg)) / 2
+		y := r.boardHeight
 		r.drawText(x, y, msg, tcell.ColorRed)
 	}
 
 	// Draw controls help
 	helpText := "Left-Click: Blue Portal | Right-Click: Red Portal | P: Pause | C: Clear | Q: Quit"
-	if len(helpText) <= r.boardWidth+2 {
-		r.drawText(1, r.boardHeight+2, helpText, tcell.ColorDarkGray)
+	screenWidth := r.boardWidth * 2
+	if len(helpText) <= screenWidth+2 {
+		r.drawText(1, r.boardHeight*2+2, helpText, tcell.ColorDarkGray)
 	}
 
 	r.screen.Show()
@@ -112,23 +116,56 @@ func (r *Renderer) render(frame types.GameFrame) {
 func (r *Renderer) drawBorder() {
 	style := tcell.StyleDefault.Foreground(tcell.ColorWhite)
 
+	// With 2x2 cells, the actual screen width/height is doubled
+	screenWidth := r.boardWidth * 2
+	screenHeight := r.boardHeight * 2
+
 	// Top and bottom
-	for x := 0; x <= r.boardWidth+1; x++ {
+	for x := 0; x <= screenWidth+1; x++ {
 		r.screen.SetContent(x, 0, '═', nil, style)
-		r.screen.SetContent(x, r.boardHeight+1, '═', nil, style)
+		r.screen.SetContent(x, screenHeight+1, '═', nil, style)
 	}
 
 	// Left and right
-	for y := 0; y <= r.boardHeight+1; y++ {
+	for y := 0; y <= screenHeight+1; y++ {
 		r.screen.SetContent(0, y, '║', nil, style)
-		r.screen.SetContent(r.boardWidth+1, y, '║', nil, style)
+		r.screen.SetContent(screenWidth+1, y, '║', nil, style)
 	}
 
 	// Corners
 	r.screen.SetContent(0, 0, '╔', nil, style)
-	r.screen.SetContent(r.boardWidth+1, 0, '╗', nil, style)
-	r.screen.SetContent(0, r.boardHeight+1, '╚', nil, style)
-	r.screen.SetContent(r.boardWidth+1, r.boardHeight+1, '╝', nil, style)
+	r.screen.SetContent(screenWidth+1, 0, '╗', nil, style)
+	r.screen.SetContent(0, screenHeight+1, '╚', nil, style)
+	r.screen.SetContent(screenWidth+1, screenHeight+1, '╝', nil, style)
+}
+
+func (r *Renderer) drawGrid() {
+	style := tcell.StyleDefault.Foreground(tcell.ColorDarkSlateGray)
+
+	// Draw vertical lines (every 2 columns for 2x2 cells)
+	for x := 0; x < r.boardWidth; x++ {
+		screenX := x*2 + 1 // Convert game coords to screen coords with border offset
+		for y := 1; y <= r.boardHeight*2; y++ {
+			r.screen.SetContent(screenX, y, '│', nil, style)
+		}
+	}
+
+	// Draw horizontal lines (every 2 rows for 2x2 cells)
+	for y := 0; y < r.boardHeight; y++ {
+		screenY := y*2 + 1 // Convert game coords to screen coords with border offset
+		for x := 1; x <= r.boardWidth*2; x++ {
+			r.screen.SetContent(x, screenY, '─', nil, style)
+		}
+	}
+
+	// Draw intersections
+	for x := 0; x < r.boardWidth; x++ {
+		for y := 0; y < r.boardHeight; y++ {
+			screenX := x*2 + 1
+			screenY := y*2 + 1
+			r.screen.SetContent(screenX, screenY, '┼', nil, style)
+		}
+	}
 }
 
 func (r *Renderer) drawPellet(pellet *types.Pellet, char rune) {
@@ -158,7 +195,17 @@ func (r *Renderer) drawPortal(portal *types.Portal) {
 
 func (r *Renderer) drawCell(x, y int, char rune, fg, bg tcell.Color) {
 	style := tcell.StyleDefault.Foreground(fg).Background(bg)
-	r.screen.SetContent(x+1, y+1, char, nil, style) // +1 for border offset
+
+	// Convert game coordinates to screen coordinates (2x2 cells)
+	// Each game cell occupies 2 terminal columns x 2 terminal rows
+	screenX := x*2 + 1 // +1 for border offset
+	screenY := y*2 + 1 // +1 for border offset
+
+	// Fill all 4 positions of the 2x2 cell
+	r.screen.SetContent(screenX, screenY, char, nil, style)
+	r.screen.SetContent(screenX+1, screenY, char, nil, style)
+	r.screen.SetContent(screenX, screenY+1, char, nil, style)
+	r.screen.SetContent(screenX+1, screenY+1, char, nil, style)
 }
 
 func (r *Renderer) drawText(x, y int, text string, color tcell.Color) {
