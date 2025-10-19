@@ -5,14 +5,14 @@ import (
 	"os"
 
 	"github.com/gdamore/tcell/v2"
-	"github.com/yourusername/portalsnake/internal/animation"
-	"github.com/yourusername/portalsnake/internal/coordinator"
-	"github.com/yourusername/portalsnake/internal/input"
-	"github.com/yourusername/portalsnake/internal/pellet"
-	"github.com/yourusername/portalsnake/internal/portal"
-	"github.com/yourusername/portalsnake/internal/render"
-	"github.com/yourusername/portalsnake/internal/snake"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/animation"
+	"github.com/ApisMellow/portalsnake/internal/coordinator"
+	"github.com/ApisMellow/portalsnake/internal/input"
+	"github.com/ApisMellow/portalsnake/internal/pellet"
+	"github.com/ApisMellow/portalsnake/internal/portal"
+	"github.com/ApisMellow/portalsnake/internal/render"
+	"github.com/ApisMellow/portalsnake/internal/snake"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func main() {

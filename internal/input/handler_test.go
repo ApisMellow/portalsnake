@@ -3,7 +3,7 @@ package input
 import (
 	"testing"
 
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func TestMouseCoordinateConversion(t *testing.T) {

@@ -2,7 +2,7 @@ package pellet
 
 import (
 	"testing"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func TestSpawnPelletAvoidsPositions(t *testing.T) {

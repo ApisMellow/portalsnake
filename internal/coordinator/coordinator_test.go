@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 // Mock SnakeEngine for testing

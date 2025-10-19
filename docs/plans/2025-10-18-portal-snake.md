@@ -20,7 +20,7 @@
 
 **Step 1: Initialize Go module**
 
-Run: `cd ~/dev/PortalSnake && go mod init github.com/yourusername/portalsnake`
+Run: `cd ~/dev/PortalSnake && go mod init github.com/ApisMellow/portalsnake`
 Expected: `go.mod` created
 
 **Step 2: Add tcell dependency**
@@ -261,7 +261,7 @@ package render
 import (
 	"fmt"
 	"github.com/gdamore/tcell/v2"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Renderer struct {
@@ -422,7 +422,7 @@ package snake
 
 import (
 	"testing"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func TestSnakeMovesForward(t *testing.T) {
@@ -474,7 +474,7 @@ File: `/Users/david/dev/PortalSnake/internal/snake/engine.go`
 package snake
 
 import (
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Engine struct {
@@ -632,7 +632,7 @@ package portal
 
 import (
 	"testing"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func TestPlaceBluePortal(t *testing.T) {
@@ -713,7 +713,7 @@ File: `/Users/david/dev/PortalSnake/internal/portal/manager.go`
 package portal
 
 import (
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Manager struct {
@@ -799,7 +799,7 @@ package pellet
 
 import (
 	"testing"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func TestSpawnPelletAvoidsPositions(t *testing.T) {
@@ -853,7 +853,7 @@ package pellet
 import (
 	"math/rand"
 	"time"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Spawner struct {
@@ -937,7 +937,7 @@ import (
 	"math"
 	"time"
 	"github.com/gdamore/tcell/v2"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Engine struct {
@@ -1063,7 +1063,7 @@ package input
 
 import (
 	"github.com/gdamore/tcell/v2"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Handler struct {
@@ -1225,7 +1225,7 @@ package coordinator
 
 import (
 	"time"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Coordinator struct {
@@ -1443,7 +1443,7 @@ File: `/Users/david/dev/PortalSnake/internal/coordinator/coordinator.go` (add to
 import (
 	"time"
 	"github.com/gdamore/tcell/v2"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 ```
 
@@ -1473,14 +1473,14 @@ import (
 	"os"
 
 	"github.com/gdamore/tcell/v2"
-	"github.com/yourusername/portalsnake/internal/animation"
-	"github.com/yourusername/portalsnake/internal/coordinator"
-	"github.com/yourusername/portalsnake/internal/input"
-	"github.com/yourusername/portalsnake/internal/pellet"
-	"github.com/yourusername/portalsnake/internal/portal"
-	"github.com/yourusername/portalsnake/internal/render"
-	"github.com/yourusername/portalsnake/internal/snake"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/animation"
+	"github.com/ApisMellow/portalsnake/internal/coordinator"
+	"github.com/ApisMellow/portalsnake/internal/input"
+	"github.com/ApisMellow/portalsnake/internal/pellet"
+	"github.com/ApisMellow/portalsnake/internal/portal"
+	"github.com/ApisMellow/portalsnake/internal/render"
+	"github.com/ApisMellow/portalsnake/internal/snake"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func main() {

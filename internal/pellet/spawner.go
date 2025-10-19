@@ -3,7 +3,7 @@ package pellet
 import (
 	"math/rand"
 	"time"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Spawner struct {

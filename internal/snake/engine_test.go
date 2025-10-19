@@ -2,7 +2,7 @@ package snake
 
 import (
 	"testing"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 func TestSnakeMovesForward(t *testing.T) {

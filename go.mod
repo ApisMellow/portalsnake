@@ -1,4 +1,4 @@
-module github.com/yourusername/portalsnake
+module github.com/ApisMellow/portalsnake
 
 go 1.25.2
 

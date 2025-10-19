@@ -3,7 +3,7 @@ package coordinator
 import (
 	"time"
 	"github.com/gdamore/tcell/v2"
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Coordinator struct {

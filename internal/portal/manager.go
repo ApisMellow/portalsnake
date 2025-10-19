@@ -1,7 +1,7 @@
 package portal
 
 import (
-	"github.com/yourusername/portalsnake/internal/types"
+	"github.com/ApisMellow/portalsnake/internal/types"
 )
 
 type Manager struct {
