@@ -18,6 +18,14 @@ const (
 	DirRight
 )
 
+// GamePhase represents the current phase of the game
+type GamePhase int
+
+const (
+	PhaseSetup GamePhase = iota
+	PhaseRunning
+)
+
 // PortalColor represents red or blue portal
 type PortalColor int
 
@@ -104,14 +112,16 @@ type PortalCommand struct {
 
 // GameFrame represents complete state for rendering
 type GameFrame struct {
-	Snake       []Position
-	SnakeColors []tcell.Color
-	Portals     *PortalPair
-	Pellet      *Pellet
-	PelletChar  rune
-	Score       int
-	GameOver    bool
-	Paused      bool
+	Snake         []Position
+	SnakeColors   []tcell.Color
+	Portals       *PortalPair
+	Pellet        *Pellet
+	PelletChar    rune
+	Score         int
+	GameOver      bool
+	Paused        bool
+	Phase         GamePhase
+	PortalsPlaced int
 }
 
 // AnimationFrame contains visual effect data
@@ -122,7 +132,7 @@ type AnimationFrame struct {
 
 // InputEvent represents user input
 type InputEvent struct {
-	Type string // "quit", "pause", "clear_portals"
+	Type string // "quit", "pause", "clear_portals", "restart"
 }
 
 // SpawnRequest asks pellet spawner for new pellet
@@ -130,8 +140,30 @@ type SpawnRequest struct {
 	AvoidPositions []Position
 }
 
-// Constants
-const (
-	BoardWidth  = 40
-	BoardHeight = 20
+// Board dimensions (initialized dynamically based on terminal size)
+var (
+	BoardWidth  int = 40
+	BoardHeight int = 20
 )
+
+// InitBoard sets the board dimensions based on terminal size
+func InitBoard(width, height int) {
+	// Cap at reasonable maximums for performance
+	if width > 200 {
+		width = 200
+	}
+	if height > 100 {
+		height = 100
+	}
+
+	// Ensure minimum sizes
+	if width < 20 {
+		width = 20
+	}
+	if height < 10 {
+		height = 10
+	}
+
+	BoardWidth = width
+	BoardHeight = height
+}

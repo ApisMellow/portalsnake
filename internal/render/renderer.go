@@ -65,9 +65,25 @@ func (r *Renderer) render(frame types.GameFrame) {
 		r.drawCell(pos.X, pos.Y, '█', color, tcell.ColorBlack)
 	}
 
-	// Draw score
-	scoreText := fmt.Sprintf("Score: %d", frame.Score)
-	r.drawText(2, 0, scoreText, tcell.ColorWhite)
+	// Draw setup phase instructions or score
+	if frame.Phase == types.PhaseSetup {
+		// Setup phase - display instructions
+		msg1 := "SETUP PHASE - Place Your Portals"
+		x1 := (r.boardWidth - len(msg1)) / 2
+		r.drawText(x1, r.boardHeight/2-2, msg1, tcell.ColorYellow)
+
+		msg2 := "Left-click drag: Blue portal | Right-click drag: Red portal"
+		x2 := (r.boardWidth - len(msg2)) / 2
+		r.drawText(x2, r.boardHeight/2, msg2, tcell.ColorWhite)
+
+		msg3 := fmt.Sprintf("Portals placed: %d/2", frame.PortalsPlaced)
+		x3 := (r.boardWidth - len(msg3)) / 2
+		r.drawText(x3, r.boardHeight/2+2, msg3, tcell.ColorAqua)
+	} else {
+		// Running phase - display score
+		scoreText := fmt.Sprintf("Score: %d", frame.Score)
+		r.drawText(2, 0, scoreText, tcell.ColorWhite)
+	}
 
 	// Draw pause indicator
 	if frame.Paused {
@@ -78,7 +94,7 @@ func (r *Renderer) render(frame types.GameFrame) {
 
 	// Draw game over
 	if frame.GameOver {
-		msg := "GAME OVER - Press Q to quit"
+		msg := "GAME OVER - Press R to Restart, Q to Quit"
 		x := (r.boardWidth - len(msg)) / 2
 		y := r.boardHeight / 2
 		r.drawText(x, y, msg, tcell.ColorRed)

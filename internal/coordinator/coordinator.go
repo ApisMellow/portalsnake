@@ -8,12 +8,15 @@ import (
 
 type Coordinator struct {
 	// State
-	portals      *types.PortalPair
-	pellet       *types.Pellet
-	score        int
-	gameOver     bool
-	paused       bool
-	latestAnim   types.AnimationFrame
+	portals       *types.PortalPair
+	pellet        *types.Pellet
+	score         int
+	gameOver      bool
+	paused        bool
+	shouldQuit    bool
+	phase         types.GamePhase
+	portalsPlaced int
+	latestAnim    types.AnimationFrame
 
 	// External components (to update their state)
 	snakeEngine  SnakeEngine
@@ -38,6 +41,7 @@ type SnakeEngine interface {
 	GetSnake() *types.Snake
 	UpdatePortals(*types.PortalPair)
 	UpdatePellet(*types.Pellet)
+	Reset()
 }
 
 func NewCoordinator(
@@ -68,6 +72,8 @@ func NewCoordinator(
 		done:           make(chan bool),
 		ticker:         time.NewTicker(100 * time.Millisecond),
 		portals:        &types.PortalPair{},
+		phase:          types.PhaseSetup,
+		portalsPlaced:  0,
 		latestAnim: types.AnimationFrame{
 			RainbowColors: []tcell.Color{},
 			PelletChar:    '●',
@@ -76,13 +82,18 @@ func NewCoordinator(
 }
 
 func (c *Coordinator) Run() {
-	// Spawn initial pellet
-	c.requestPelletSpawn()
+	// Don't spawn initial pellet in setup phase - wait until running phase
 
 	for {
 		select {
 		case <-c.ticker.C:
-			if !c.paused && !c.gameOver {
+			if c.shouldQuit {
+				c.ticker.Stop()
+				c.done <- true
+				return
+			}
+			// Only move snake in running phase
+			if c.phase == types.PhaseRunning && !c.paused && !c.gameOver {
 				c.moveCommands <- types.MoveCommand{Type: types.MoveForward}
 			}
 			c.sendRenderFrame()
@@ -93,6 +104,25 @@ func (c *Coordinator) Run() {
 		case portals := <-c.portalUpdates:
 			c.portals = portals
 			c.snakeEngine.UpdatePortals(portals)
+
+			// Track portal placement during setup phase
+			if c.phase == types.PhaseSetup {
+				// Count how many portals are placed
+				placed := 0
+				if portals.Red != nil {
+					placed++
+				}
+				if portals.Blue != nil {
+					placed++
+				}
+				c.portalsPlaced = placed
+
+				// Transition to running phase when both portals are placed
+				if placed == 2 {
+					c.phase = types.PhaseRunning
+					c.requestPelletSpawn()
+				}
+			}
 
 		case pellet := <-c.pelletUpdates:
 			c.pellet = pellet
@@ -155,14 +185,32 @@ func (c *Coordinator) handlePortalCollision(collision types.CollisionEvent) {
 func (c *Coordinator) handleInput(event types.InputEvent) {
 	switch event.Type {
 	case "quit":
-		c.quit <- true
+		c.shouldQuit = true
 
 	case "pause":
 		c.paused = !c.paused
 
 	case "clear_portals":
 		c.portalCmds <- types.PortalCommand{Action: types.PortalClear}
+
+	case "restart":
+		c.restart()
 	}
+}
+
+func (c *Coordinator) restart() {
+	// Reset game state
+	c.score = 0
+	c.gameOver = false
+	c.paused = false
+	c.phase = types.PhaseSetup
+	c.portalsPlaced = 0
+
+	// Clear portals
+	c.portalCmds <- types.PortalCommand{Action: types.PortalClear}
+
+	// Reset snake
+	c.snakeEngine.Reset()
 }
 
 func (c *Coordinator) requestPelletSpawn() {
@@ -192,14 +240,16 @@ func (c *Coordinator) sendRenderFrame() {
 	snake := c.snakeEngine.GetSnake()
 
 	frame := types.GameFrame{
-		Snake:       snake.Segments,
-		SnakeColors: c.latestAnim.RainbowColors,
-		Portals:     c.portals,
-		Pellet:      c.pellet,
-		PelletChar:  c.latestAnim.PelletChar,
-		Score:       c.score,
-		GameOver:    c.gameOver,
-		Paused:      c.paused,
+		Snake:         snake.Segments,
+		SnakeColors:   c.latestAnim.RainbowColors,
+		Portals:       c.portals,
+		Pellet:        c.pellet,
+		PelletChar:    c.latestAnim.PelletChar,
+		Score:         c.score,
+		GameOver:      c.gameOver,
+		Paused:        c.paused,
+		Phase:         c.phase,
+		PortalsPlaced: c.portalsPlaced,
 	}
 
 	// Non-blocking send

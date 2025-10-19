@@ -61,6 +61,8 @@ func (h *Handler) handleKeyEvent(ev *tcell.EventKey) {
 			h.inputEvents <- types.InputEvent{Type: "pause"}
 		case 'c', 'C':
 			h.inputEvents <- types.InputEvent{Type: "clear_portals"}
+		case 'r', 'R':
+			h.inputEvents <- types.InputEvent{Type: "restart"}
 		}
 	case tcell.KeyEscape, tcell.KeyCtrlC:
 		h.inputEvents <- types.InputEvent{Type: "quit"}

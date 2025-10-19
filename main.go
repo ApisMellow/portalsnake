@@ -31,6 +31,10 @@ func main() {
 
 	screen.Clear()
 
+	// Initialize board size based on terminal dimensions
+	termWidth, termHeight := screen.Size()
+	types.InitBoard(termWidth-2, termHeight-2) // Subtract 2 for borders
+
 	// Create channels
 	moveCommands := make(chan types.MoveCommand, 10)
 	collisions := make(chan types.CollisionEvent, 10)
@@ -77,8 +81,6 @@ func main() {
 	// Wait for game to end
 	<-coord.Done()
 
-	// Cleanup
-	for i := 0; i < 7; i++ {
-		quit <- true
-	}
+	// Cleanup - close quit channel to signal all goroutines
+	close(quit)
 }

@@ -14,9 +14,13 @@ type Engine struct {
 }
 
 func NewEngine(moveCommands chan types.MoveCommand, collisions chan types.CollisionEvent, quit chan bool) *Engine {
+	// Center snake in the dynamic board
+	centerX := types.BoardWidth / 2
+	centerY := types.BoardHeight / 2
+
 	return &Engine{
 		snake: &types.Snake{
-			Segments:  []types.Position{{X: 20, Y: 10}, {X: 19, Y: 10}, {X: 18, Y: 10}},
+			Segments:  []types.Position{{X: centerX, Y: centerY}, {X: centerX - 1, Y: centerY}, {X: centerX - 2, Y: centerY}},
 			Direction: types.DirRight,
 			GrowBy:    0,
 		},
@@ -36,6 +40,18 @@ func (e *Engine) UpdatePellet(pellet *types.Pellet) {
 
 func (e *Engine) GetSnake() *types.Snake {
 	return e.snake
+}
+
+func (e *Engine) Reset() {
+	// Reset snake to center position with initial length
+	centerX := types.BoardWidth / 2
+	centerY := types.BoardHeight / 2
+
+	e.snake = &types.Snake{
+		Segments:  []types.Position{{X: centerX, Y: centerY}, {X: centerX - 1, Y: centerY}, {X: centerX - 2, Y: centerY}},
+		Direction: types.DirRight,
+		GrowBy:    0,
+	}
 }
 
 func (e *Engine) Run() {
